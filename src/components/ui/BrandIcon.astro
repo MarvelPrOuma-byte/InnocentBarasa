@@ -1,0 +1,41 @@
+---
+import {
+  faInstagram,
+  faLinkedinIn,
+  faTiktok,
+  faWhatsapp,
+  faXTwitter,
+  faYoutube,
+} from "@fortawesome/free-brands-svg-icons";
+
+type IconName = "linkedin" | "instagram" | "tiktok" | "youtube" | "x" | "whatsapp";
+type IconDefinition = {
+  icon: [width: number, height: number, ligatures: string[], unicode: string, paths: string | string[]];
+};
+type Props = {
+  name: IconName;
+  size?: number;
+};
+
+const icons: Record<IconName, IconDefinition> = {
+  linkedin: faLinkedinIn,
+  instagram: faInstagram,
+  tiktok: faTiktok,
+  youtube: faYoutube,
+  x: faXTwitter,
+  whatsapp: faWhatsapp,
+};
+const { name, size = 22 } = Astro.props;
+const icon = icons[name];
+const path = Array.isArray(icon.icon[4]) ? icon.icon[4].join(" ") : icon.icon[4];
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox={`0 0 ${icon.icon[0]} ${icon.icon[1]}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  <path fill="currentColor" d={path} />
+</svg>

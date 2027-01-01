@@ -1,0 +1,51 @@
+---
+import { site } from "../../data/site";
+
+type Props = {
+  priority?: boolean;
+  className?: string;
+};
+
+const { priority = false, className = "" } = Astro.props;
+---
+<figure class:list={["profile-portrait", className]}>
+  <img
+    src={site.assets.portrait}
+    width="423"
+    height="472"
+    alt="Professional portrait of Innocent Barasa"
+    loading={priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : "auto"}
+    decoding="async"
+    sizes="(min-width: 1000px) 40vw, (min-width: 600px) 50vw, calc(100vw - 32px)"
+  />
+</figure>
+
+<style>
+  .profile-portrait {
+    position: relative;
+    margin: 0;
+    border: 1px solid rgb(201 154 46 / 72%);
+    padding: .55rem;
+    background: var(--charcoal);
+  }
+  .profile-portrait::after {
+    position: absolute;
+    top: -.45rem;
+    right: -.45rem;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-top: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+    content: "";
+    pointer-events: none;
+  }
+  .profile-portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 423 / 472;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+</style>

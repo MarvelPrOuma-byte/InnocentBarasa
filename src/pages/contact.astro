@@ -1,0 +1,155 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
+import { services } from "../data/services";
+import { site } from "../data/site";
+import WhatsAppCTA from "../components/ui/WhatsAppCTA.astro";
+
+const requestedService = Astro.url.searchParams.get("service");
+const validService =
+  services.find((service) => service.title === requestedService)?.title ??
+  (requestedService === "General enquiry" ? requestedService : "");
+---
+<BaseLayout title={`Contact | ${site.name}`} description="Contact Innocent Barasa about leadership, innovation, creative, digital, speaking, education or collaboration enquiries. Request a tailored quotation.">
+  <PageHero eyebrow="Contact" title="Let's explore what we can make possible." description="Share a little about your idea, organisation or event. Every enquiry is an opportunity to understand what matters and explore a useful next step." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Contact", url: "/contact" }]} />
+  <section class="section">
+    <div class="container contact-layout">
+      <div class="contact-copy">
+        <span class="eyebrow">Start a conversation</span>
+        <h2 class="section-title">Good work starts with a clear conversation.</h2>
+        <p class="lead">Email is the best way to get in touch. Share what you are working on, and Innocent will respond as soon as possible.</p>
+        <a class="button button--gold email-cta" href={`mailto:${site.email}?subject=${encodeURIComponent("Enquiry from the INNOCENT BARASA website")}`}>
+          Send an Email <span aria-hidden="true">↗</span>
+        </a>
+        <p class="email-address">{site.email}</p>
+        <WhatsAppCTA label="Start a WhatsApp Conversation" />
+      </div>
+      {site.contactFormEnabled ? (
+        <form class="contact-form" id="contact-form" action="/api/contact" method="post">
+          <div class="field-row">
+            <label for="full-name">Full name <span aria-hidden="true">*</span><input id="full-name" name="name" autocomplete="name" required minlength="2" maxlength="100" /></label>
+            <label for="email">Email address <span aria-hidden="true">*</span><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+          </div>
+          <div class="field-row">
+            <label for="organisation">Organisation <span class="optional">(optional)</span><input id="organisation" name="organisation" autocomplete="organization" maxlength="120" /></label>
+            <label for="service">Service of interest <span aria-hidden="true">*</span>
+              <select id="service" name="service" required>
+                <option value="">Choose an area</option>
+                {services.map((service) => <option value={service.title} selected={validService === service.title}>{service.title}</option>)}
+                <option value="General enquiry" selected={validService === "General enquiry"}>General enquiry</option>
+              </select>
+            </label>
+          </div>
+          <label for="subject">Subject <span aria-hidden="true">*</span><input id="subject" name="subject" required minlength="3" maxlength="150" /></label>
+          <label for="message">Message <span aria-hidden="true">*</span><textarea id="message" name="message" rows="6" required minlength="20" maxlength="4000" aria-describedby="message-hint"></textarea><small id="message-hint">Please provide at least 20 characters. Do not include sensitive personal or health information.</small></label>
+          <label class="honeypot" aria-hidden="true" tabindex="-1">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light" data-language="en" aria-label="Spam protection verification"></div>
+          <button class="button" type="submit">Send enquiry <span aria-hidden="true">↗</span></button>
+          <p class="form-help">Fields marked <span aria-hidden="true">*</span> are required. No pricing is listed; service enquiries receive a tailored quotation.</p>
+          <p id="form-status" role="status" aria-live="polite" tabindex="-1"></p>
+        </form>
+      ) : (
+        <aside class="contact-guidance" aria-labelledby="contact-guidance-title">
+          <span class="eyebrow">A helpful starting point</span>
+          <h2 id="contact-guidance-title">What to include in your email</h2>
+          <p>A few details will help Innocent understand your enquiry and suggest a useful next step:</p>
+          <ul>
+            <li>The service or kind of support you are looking for</li>
+            <li>Your goals, audience or organisation, if relevant</li>
+            <li>Any important dates, questions or project context</li>
+          </ul>
+          <p class="contact-guidance__note">Please avoid sending sensitive personal or health information.</p>
+        </aside>
+      )}
+    </div>
+  </section>
+  {site.contactFormEnabled && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+</BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form");
+  const status = document.querySelector<HTMLElement>("#form-status");
+  let isSubmitting = false;
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (isSubmitting || !form.reportValidity() || !status || submitButton?.disabled) return;
+
+    isSubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+    status.textContent = "Sending your enquiry…";
+    status.dataset.state = "pending";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        payload = undefined;
+      }
+      const message =
+        typeof payload === "object" &&
+        payload !== null &&
+        "message" in payload &&
+        typeof payload.message === "string" &&
+        payload.message.length > 0
+          ? payload.message
+          : undefined;
+
+      if (!response.ok) {
+        throw new Error(message ?? "Your enquiry could not be sent. Please email directly.");
+      }
+      if (!message) {
+        throw new Error("We couldn't send your enquiry. Please email directly.");
+      }
+
+      status.textContent = message;
+      status.dataset.state = "success";
+      form.reset();
+    } catch (error) {
+      status.textContent =
+        error instanceof TypeError
+          ? "We couldn't send your enquiry. Please email directly."
+          : error instanceof Error
+            ? error.message
+            : "Your enquiry could not be sent. Please email directly.";
+      status.dataset.state = "error";
+    } finally {
+      isSubmitting = false;
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+</script>
+<style>
+  .contact-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 7vw, 6rem); align-items: start; }
+  .contact-copy .section-title { margin-top: .9rem; }
+  .email-cta { margin-top: .5rem; }
+  .email-address { margin: .7rem 0 1.25rem; color: var(--muted); font-size: .9rem; }
+  .contact-guidance { border: 1px solid var(--line); padding: clamp(1.5rem, 4vw, 2.5rem); background: var(--white); }
+  .contact-guidance h2 { margin: .8rem 0; font-size: clamp(1.5rem, 3vw, 2rem); }
+  .contact-guidance p, .contact-guidance li { color: var(--muted); line-height: 1.7; }
+  .contact-guidance ul { display: grid; gap: .7rem; padding-left: 1.25rem; }
+  .contact-guidance__note { margin-top: 1.5rem; font-size: .85rem; }
+  .contact-form { display: grid; gap: 1.2rem; border: 1px solid var(--line); padding: clamp(1.3rem, 4vw, 2.2rem); background: var(--white); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .contact-form label { display: grid; gap: .4rem; font-size: .84rem; font-weight: 700; }
+  .contact-form label > span:first-of-type { display: inline; }
+  .contact-form input, .contact-form select, .contact-form textarea { width: 100%; border: 1px solid #aaa69d; border-radius: 0; padding: .75rem .8rem; background: #fff; color: var(--ink); }
+  .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 3px solid #c99a2e; outline-offset: 2px; }
+  .contact-form textarea { resize: vertical; }
+  .contact-form small, .form-help { color: #5e5b55; font-size: .76rem; font-weight: 400; }
+  .optional { color: #65635e; font-size: .78rem; font-weight: 400; }
+  .contact-form button:disabled { cursor: not-allowed; opacity: .62; transform: none; }
+  #form-status { min-height: 1.4rem; margin: 0; font-weight: 650; }
+  #form-status[data-state="error"] { color: #9c2820; }
+  #form-status[data-state="success"] { color: #27623b; }
+  .honeypot { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  @media (max-width: 760px) { .contact-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 500px) { .field-row { grid-template-columns: 1fr; } }
+</style>

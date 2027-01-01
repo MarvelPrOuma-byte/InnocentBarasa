@@ -1,0 +1,70 @@
+---
+import { navigation } from "../../data/navigation";
+import { activeSocialLinks, site } from "../../data/site";
+import BrandLogo from "../brand/BrandLogo.astro";
+import BrandIcon from "../ui/BrandIcon.astro";
+import { createWhatsAppUrl } from "../../lib/whatsapp";
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-main">
+      <div>
+        <BrandLogo variant="footer" />
+      </div>
+      <div class="footer-nav-wrap">
+        <p class="footer-label">Explore</p>
+        <nav aria-label="Footer navigation">
+          <ul>{navigation.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+        </nav>
+      </div>
+      <div class="footer-nav-wrap">
+        <p class="footer-label">Connect</p>
+        <div class="footer-contact">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a
+            href={createWhatsAppUrl(site.whatsapp.baseUrl, site.whatsapp.defaultMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Chat on WhatsApp at ${site.whatsapp.displayNumber}`}
+          >WhatsApp: {site.whatsapp.displayNumber}<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+        <p class="footer-label footer-label--follow">Follow Innocent</p>
+        <nav aria-label="Social media">
+          <ul class="social-links">
+            {activeSocialLinks.map((profile) => (
+              <li>
+                <a href={profile.url} target="_blank" rel="noopener noreferrer" aria-label={profile.ariaLabel} title={profile.name}>
+                  <BrandIcon name={profile.icon} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {year} {site.name}. All rights reserved.</span>
+      <span>Purposeful leadership. Meaningful impact.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: 4.5rem 1.3rem; background: var(--ink); color: var(--white); }
+  .footer-main { display: grid; grid-template-columns: 2fr 1fr 1.5fr; gap: 3rem; padding-bottom: 3.8rem; }
+  .footer-label { margin: .25rem 0 1rem; color: #d6b25c; font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+  .footer-nav-wrap ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+  .footer-nav-wrap a { color: #dbd8d1; font-size: .9rem; text-decoration: none; }
+  .footer-nav-wrap a:hover { color: var(--white); text-decoration: underline; }
+  .footer-contact { display: grid; justify-items: start; gap: .6rem; }
+  .footer-label--follow { margin-top: 1.5rem; margin-bottom: .65rem; }
+  .social-links { display: flex !important; flex-wrap: wrap; align-items: center; gap: .7rem !important; }
+  .social-links a { display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border: 1px solid #625d52; border-radius: 50%; color: var(--white); transition: color .18s ease, border-color .18s ease, background-color .18s ease; }
+  .social-links a:hover { border-color: var(--gold); background: rgb(201 154 46 / 12%); color: var(--gold); }
+  .social-links a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .social-links svg { display: block; width: 22px; height: 22px; }
+  .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #383734; padding-top: 1rem; color: #b7b3aa; font-size: .75rem; }
+  @media (max-width: 700px) { .footer-main { grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem; } .footer-main > :first-child { grid-column: 1 / -1; } .footer-bottom { flex-direction: column; } }
+  @media (max-width: 420px) { .social-links { gap: .45rem !important; } .social-links a { width: 2.55rem; height: 2.55rem; } }
+</style>

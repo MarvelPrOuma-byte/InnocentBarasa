@@ -1,0 +1,44 @@
+---
+import { site } from "../../data/site";
+
+type Props = {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  socialTitle?: string;
+  socialDescription?: string;
+  type?: "website" | "article";
+  jsonLd?: Record<string, unknown>[];
+};
+
+const {
+  title,
+  description,
+  canonical,
+  image = site.assets.socialCard,
+  socialTitle = title,
+  socialDescription = description,
+  type = "website",
+  jsonLd = [],
+} = Astro.props;
+const canonicalUrl = new URL(canonical ?? Astro.url.pathname, site.url);
+const imageUrl = new URL(image, site.url);
+const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={socialTitle} />
+<meta property="og:description" content={socialDescription} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:alt" content="Innocent Barasa official IB logo and Leadership & Innovation Expert brand message" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={socialTitle} />
+<meta name="twitter:description" content={socialDescription} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="theme-color" content="#101010" />
+{jsonLd.length > 0 && <script type="application/ld+json" set:html={safeJsonLd} />}

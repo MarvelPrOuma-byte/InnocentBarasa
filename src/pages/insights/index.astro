@@ -1,0 +1,54 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import Breadcrumbs from "../../components/ui/Breadcrumbs.astro";
+import InsightCard from "../../components/insights/InsightCard.astro";
+import { getCollection } from "astro:content";
+import { site } from "../../data/site";
+
+const articles = (await getCollection("insights")).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const categories = ["All", ...new Set(articles.map((article) => article.data.category))];
+---
+<BaseLayout title={`Insights | ${site.name}`} description="Original perspectives on leadership, governance, innovation, technology, creativity, education, personal development and social impact.">
+  <PageHero eyebrow="Insights" title="Ideas, questions and practical perspectives." description="A growing collection of notes on leadership, innovation, learning and the work of creating meaningful impact." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Insights", url: "/insights" }]} />
+  <section class="section">
+    <div class="container">
+      <div class="filters" aria-label="Filter articles by category">
+        <span class="filter-label">Explore by topic</span>
+        <div class="filter-buttons">{categories.map((category, index) => <button type="button" class="filter-button" data-category={category} aria-pressed={index === 0 ? "true" : "false"}>{category}</button>)}</div>
+        <p id="filter-status" class="sr-only" aria-live="polite"></p>
+      </div>
+      {articles.length > 0 ? <><h2 class="sr-only">All insights</h2><div class="grid-cards insights-grid">
+        {articles.map((article) => <div data-article-category={article.data.category}><InsightCard article={article} /></div>)}
+      </div></> : <div class="empty-insights"><h2>New perspectives are being prepared.</h2><p>Articles will be published here as they are ready to share.</p></div>}
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>(".filter-button");
+  const articleCards = document.querySelectorAll<HTMLElement>("[data-article-category]");
+  const status = document.querySelector<HTMLElement>("#filter-status");
+  filterButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedCategory = button.dataset.category;
+      filterButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+      let visible = 0;
+      articleCards.forEach((card) => {
+        const show = selectedCategory === "All" || card.dataset.articleCategory === selectedCategory;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (status) status.textContent = `${visible} ${visible === 1 ? "article" : "articles"} shown${selectedCategory === "All" ? "" : ` in ${selectedCategory}`}.`;
+    });
+  });
+</script>
+<style>
+  .filters { margin-bottom: 2rem; }
+  .filter-label { display: block; margin-bottom: .7rem; font-size: .8rem; font-weight: 700; }
+  .filter-buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .filter-button { border: 1px solid #c9c5bc; border-radius: 0; padding: .45rem .8rem; background: transparent; color: var(--ink); cursor: pointer; font-size: .78rem; font-weight: 600; }
+  .filter-button[aria-pressed="true"], .filter-button:hover { border-color: var(--ink); background: var(--ink); color: var(--white); }
+  .empty-insights { padding: 3rem; background: var(--white); text-align: center; }
+  .empty-insights p { color: var(--muted); }
+</style>

@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
+import ImpactArea from "../components/impact/ImpactArea.astro";
+import ProfilePortrait from "../components/home/ProfilePortrait.astro";
+import { profilePageSchema, personSchema } from "../lib/schema";
+import { site } from "../data/site";
+---
+<BaseLayout title={`About ${site.name} | ${site.title}`} description="Learn about Innocent Barasa, his purpose-driven approach to leadership and innovation, mission, vision and guiding values." jsonLd={[profilePageSchema(), personSchema()]}>
+  <PageHero eyebrow="About Innocent" title="Leadership with purpose. Innovation with people at its centre." description="A personal brand grounded in developing people, advancing ideas and working collaboratively toward meaningful impact." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "About", url: "/about" }]} />
+  <section class="section">
+    <div class="container about-intro">
+      <ProfilePortrait className="about-portrait" />
+      <div class="about-intro__copy"><span class="eyebrow">Professional introduction</span><h2 class="section-title">A curious, collaborative approach to progress.</h2>
+        <p class="lead">Innocent Barasa is a Leadership &amp; Innovation Expert. His work brings together leadership development, creativity, technology, knowledge-sharing and purposeful collaboration.</p>
+        <p>The focus is practical: support people and organisations as they build capability, develop ideas and contribute to stronger communities. This website shares areas of work and perspectives without making claims about unverified qualifications, roles or achievements.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--dark">
+    <div class="container story-grid">
+      <div><span class="eyebrow">The story</span><h2 class="section-title">Progress starts when people see what they can shape.</h2></div>
+      <div><p class="lead">The Innocent Barasa personal brand is being built around a simple conviction: ideas create lasting value when people have the confidence, skills and collaboration to put them into practice.</p>
+        <p>Leadership, innovation and creativity are not separate from everyday life. They show up in how we listen, learn, solve problems and bring others into the work. This practice makes room for those possibilities—one conversation and one thoughtful step at a time.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--neutral">
+    <div class="container purpose-grid">
+      <article><span class="eyebrow">Mission</span><h2>Empower people. Advance ideas.</h2><p>To empower individuals, emerging leaders and organisations through leadership development, innovation, creative solutions, knowledge-sharing and purposeful collaboration.</p></article>
+      <article><span class="eyebrow">Vision</span><h2>Lasting impact, built together.</h2><p>To become an influential African personal brand recognised for developing people, advancing ideas and delivering solutions that create lasting impact.</p></article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <span class="eyebrow">Core values</span><h2 class="section-title">Principles that guide the work.</h2>
+      <div class="values-grid">
+        <article><span>01</span><h3>Integrity</h3><p>Be honest, accountable and consistent in how we work with people.</p></article>
+        <article><span>02</span><h3>Creativity</h3><p>Stay curious and find thoughtful ways to approach real challenges.</p></article>
+        <article><span>03</span><h3>Impact</h3><p>Focus effort on meaningful progress and outcomes that matter.</p></article>
+        <article><span>04</span><h3>Mentorship</h3><p>Share knowledge and make room for others to grow in confidence.</p></article>
+        <article><span>05</span><h3>Excellence</h3><p>Bring care, rigour and a commitment to continuous improvement.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="section section--neutral">
+    <div class="container philosophy-grid">
+      <div><span class="eyebrow">Leadership philosophy</span><h2 class="section-title">Lead by listening, learning and making room.</h2></div>
+      <div><p class="lead">Purposeful leadership is a practice—not a title. It means listening closely, communicating clearly, acting with integrity and helping others contribute their strengths.</p><p>Innovation follows a similar path: understand the need, explore possibilities, test ideas responsibly and learn from what happens. The best solutions are shaped with the people who will use them.</p></div>
+    </div>
+  </section>
+  <section class="section interests">
+    <div class="container interests-grid">
+      <div><span class="eyebrow">Interests &amp; impact</span><h2 class="section-title">Work that puts people and possibility first.</h2><p class="lead">Areas of ongoing interest include leadership development, innovation, technology, education and community-led progress.</p></div>
+      <div class="interest-list">
+        <ImpactArea number="01" title="Leadership development" description="Creating space for emerging leaders to build confidence, capability and responsibility." />
+        <ImpactArea number="02" title="Innovation & technology" description="Exploring practical ways digital tools and creative thinking can meet real needs." />
+        <ImpactArea number="03" title="Education & knowledge-sharing" description="Supporting learning, access to useful resources and the exchange of ideas." />
+        <ImpactArea number="04" title="Social impact" description="Valuing collaboration that responds to community priorities and potential." />
+      </div>
+    </div>
+  </section>
+  <section class="section section--dark about-cta">
+    <div class="container"><span class="eyebrow">Continue the conversation</span><h2 class="section-title">Have a question or a shared idea?</h2><a class="button button--gold" href="/contact">Get in touch <span aria-hidden="true">↗</span></a></div>
+  </section>
+</BaseLayout>
+<style>
+  .about-intro, .story-grid, .philosophy-grid, .interests-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 3rem; }
+  :global(.about-portrait) { width: min(100%, 24rem); }
+  .about-intro .section-title { margin-top: .85rem; }
+  .story-grid .section-title, .philosophy-grid .section-title, .interests-grid .section-title { margin-top: 0; }
+  .about-intro p:not(.lead), .story-grid p:not(.lead), .philosophy-grid p:not(.lead) { color: #55524c; }
+  .section--dark .story-grid p:not(.lead) { color: #c3c0b9; }
+  .purpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .purpose-grid article { border: 1px solid var(--line); padding: clamp(1.5rem, 4vw, 3rem); background: var(--paper); }
+  .purpose-grid h2 { margin: 1.1rem 0 .6rem; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.04em; }
+  .purpose-grid p { margin-bottom: 0; color: var(--muted); }
+  .values-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2rem; }
+  .values-grid article { border-top: 1px solid var(--line); padding-top: 1.2rem; }
+  .values-grid span { color: #806017; font-size: .75rem; font-weight: 750; }
+  .values-grid h3 { margin: .75rem 0 .4rem; font-size: 1.1rem; }
+  .values-grid p { color: var(--muted); font-size: .9rem; }
+  .interests { background: #eae7e0; }
+  .interest-list { padding-top: .3rem; }
+  .about-cta .button { margin-top: .6rem; }
+  @media (max-width: 760px) { .about-intro, .story-grid, .philosophy-grid, .interests-grid, .purpose-grid { grid-template-columns: 1fr; gap: 1.2rem; } .values-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .values-grid { grid-template-columns: 1fr; } }
+</style>

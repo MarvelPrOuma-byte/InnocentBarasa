@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
+import ImpactArea from "../components/impact/ImpactArea.astro";
+import { site } from "../data/site";
+
+const areas = [
+  { title: "Youth empowerment", description: "Supporting young people to develop confidence, agency and practical skills for their next steps." },
+  { title: "Education & knowledge-sharing", description: "Making learning, useful resources and collaborative knowledge exchange part of meaningful progress." },
+  { title: "Leadership development", description: "Helping emerging leaders build sound judgement, responsibility and the ability to bring others along." },
+  { title: "Innovation", description: "Encouraging creative, considered approaches to challenges and opportunities in communities and organisations." },
+  { title: "Strategic partnerships", description: "Connecting people and groups around shared purpose, complementary strengths and clear collaboration." },
+  { title: "Community initiatives", description: "Listening to local priorities and making space for community-led ideas and action." },
+];
+---
+<BaseLayout title={`Impact | ${site.name}`} description="Explore Innocent Barasa's impact priorities: youth empowerment, education, leadership development, innovation, strategic partnerships and community initiatives.">
+  <PageHero eyebrow="Impact" title="Progress that begins with people." description="Lasting impact is built through listening, shared ownership and purposeful action. These are the areas this personal brand is committed to advancing." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Impact", url: "/impact" }]} />
+  <section class="section">
+    <div class="container impact-intro"><div><span class="eyebrow">An impact approach</span></div><div><h2 class="section-title">Start with what matters to the people closest to it.</h2><p class="lead">Impact is more than a claim or a number. It is the value created through thoughtful work, genuine collaboration and outcomes that communities can recognise as meaningful.</p><p>Rather than present unverified projects, partner names or statistics, this page sets out the areas of focus. Verified initiatives can be added as clear case studies when details and permission are available.</p></div></div>
+  </section>
+  <section class="section section--neutral">
+    <div class="container"><span class="eyebrow">Areas of focus</span><h2 class="section-title">Six connected paths to meaningful change.</h2><div class="impact-list">{areas.map((area, index) => <ImpactArea number={String(index + 1).padStart(2, "0")} title={area.title} description={area.description} />)}</div></div>
+  </section>
+  <section class="section">
+    <div class="container collaboration-grid"><div><span class="eyebrow">Collaboration</span><h2 class="section-title">Good partnerships begin with shared purpose.</h2></div><div><p class="lead">Partnerships work best when goals are clear, contributions are respected and communication stays open. If you are developing a community, education or leadership initiative, let's explore a thoughtful fit.</p><a class="button" href={`/contact?service=${encodeURIComponent("Strategic Partnerships & Event Collaboration")}`}>Explore a collaboration <span aria-hidden="true">↗</span></a></div></div>
+  </section>
+</BaseLayout>
+<style>
+  .impact-intro, .collaboration-grid { display: grid; grid-template-columns: .65fr 1.35fr; gap: 3rem; }
+  .impact-intro .section-title, .collaboration-grid .section-title { margin-top: 0; }
+  .impact-intro p:not(.lead) { color: #55524c; }
+  .impact-list { max-width: 56rem; margin-top: 2rem; }
+  .collaboration-grid .button { margin-top: .7rem; }
+  @media (max-width: 700px) { .impact-intro, .collaboration-grid { grid-template-columns: 1fr; gap: 1.2rem; } }
+</style>

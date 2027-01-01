@@ -1,0 +1,62 @@
+---
+import ProfilePortrait from "./ProfilePortrait.astro";
+import WhatsAppCTA from "../ui/WhatsAppCTA.astro";
+---
+<section class="home-hero">
+  <div class="container home-hero__grid">
+    <div class="home-hero__copy">
+      <span class="eyebrow">LEADERSHIP • INNOVATION • IMPACT</span>
+      <h1 class="display">INNOCENT<br /><span>BARASA</span></h1>
+      <p class="home-hero__role">Leadership &amp; Innovation Expert</p>
+      <p class="home-hero__tagline">Turning Ideas into Impact.</p>
+      <p class="home-hero__description">Empowering people and organisations through leadership, innovation, creativity, technology and purposeful collaboration.</p>
+    </div>
+    <ProfilePortrait priority className="home-hero__portrait" />
+    <div class="hero-actions">
+      <a class="button button--gold" href="/portfolio">Explore My Work <span aria-hidden="true">↗</span></a>
+      <a class="button button--outline" href="/contact">Let's Collaborate</a>
+      <WhatsAppCTA />
+    </div>
+  </div>
+  <div class="home-hero__rule" aria-hidden="true"></div>
+</section>
+
+<style>
+  .home-hero { position: relative; overflow: hidden; background: var(--ink); color: var(--white); }
+  .home-hero__grid {
+    display: grid;
+    min-height: min(45rem, calc(100svh - 5.4rem));
+    grid-template-columns: 1.1fr .9fr;
+    grid-template-rows: 1fr auto;
+    grid-template-areas: "copy portrait" "actions portrait";
+    align-items: center;
+    gap: 1.2rem 3rem;
+    padding-block: 4.5rem;
+  }
+  .home-hero__copy { grid-area: copy; }
+  .home-hero .eyebrow { color: #e2b64f; }
+  .home-hero h1 { margin: 1.1rem 0 1.2rem; }
+  .home-hero h1 span { color: var(--gold); }
+  .home-hero__role { margin: 0; color: #e3e0da; font-size: clamp(1.08rem, 2vw, 1.5rem); font-weight: 550; }
+  .home-hero__tagline { margin: .55rem 0; color: #e2b64f; font-size: 1.1rem; font-weight: 700; }
+  .home-hero__description { max-width: 35rem; margin: .8rem 0 0; color: #c3c0b9; font-size: 1.03rem; }
+  .hero-actions { display: flex; grid-area: actions; flex-wrap: wrap; gap: .75rem; align-self: start; }
+  .home-hero .button--outline { border-color: #77736a; color: var(--white); }
+  :global(.home-hero__portrait) { width: min(100%, 27rem); grid-area: portrait; justify-self: end; }
+  .home-hero__rule { position: absolute; right: 0; bottom: 1.3rem; width: 20%; height: 1px; background: var(--gold); }
+  @media (max-width: 760px) {
+    .home-hero__grid {
+      min-height: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas: "copy" "portrait" "actions";
+      gap: 1.4rem;
+      padding-block: 3.5rem;
+    }
+    :global(.home-hero__portrait) { width: min(100%, 26rem); justify-self: center; }
+    .hero-actions { align-self: auto; }
+  }
+  @media (max-width: 420px) {
+    .hero-actions { flex-direction: column; align-items: stretch; }
+  }
+</style>

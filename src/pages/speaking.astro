@@ -1,0 +1,57 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Breadcrumbs from "../components/ui/Breadcrumbs.astro";
+import { site } from "../data/site";
+
+const topics = [
+  { title: "Leadership that develops people", description: "Practical perspectives on supporting emerging leaders, shared responsibility and purposeful teams." },
+  { title: "Innovation in action", description: "How curiosity, creativity and collaboration can help ideas respond to real needs." },
+  { title: "Purposeful career growth", description: "Encouraging students and early-career professionals to communicate their strengths and keep learning." },
+  { title: "Technology for meaningful impact", description: "Exploring responsible, people-centred uses of digital tools and technology." },
+];
+---
+<BaseLayout title={`Speaking & Moderation | ${site.name}`} description="Invite Innocent Barasa for speaking, event moderation, panel facilitation, workshops, conferences and webinars on leadership, innovation and purposeful development.">
+  <PageHero eyebrow="Speaking & facilitation" title="Conversations that move people and ideas forward." description="Bring an engaging, thoughtful voice to your next gathering, with content shaped around the event, audience and outcomes you hope to create." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Speaking", url: "/speaking" }]} />
+  <section class="section">
+    <div class="container intro-grid">
+      <div><span class="eyebrow">A thoughtful presence</span></div>
+      <div><h2 class="section-title">Make room for ideas, insight and participation.</h2><p class="lead">Speaking and facilitation can help audiences connect a big idea to the choices and actions in front of them. Every session is planned with the organiser and adapted to the audience.</p><p>Topics and format can be tailored for keynote sessions, event hosting, panel moderation, workshops, conferences and webinars. No speaking engagements or client relationships are represented here until verified.</p></div>
+    </div>
+  </section>
+  <section class="section section--neutral">
+    <div class="container"><span class="eyebrow">Possible topics</span><h2 class="section-title">Grounded in growth and possibility.</h2>
+      <div class="topic-grid">{topics.map((topic, index) => <article><span>{String(index + 1).padStart(2, "0")}</span><h3>{topic.title}</h3><p>{topic.description}</p></article>)}</div>
+    </div>
+  </section>
+  <section class="section event-types">
+    <div class="container event-types__grid"><div><span class="eyebrow">Ways to work together</span><h2 class="section-title">The right format for your audience.</h2></div>
+      <ul><li>Keynote and motivational sessions</li><li>Panel and discussion moderation</li><li>Event hosting and facilitation</li><li>Interactive workshops</li><li>Conferences and webinars</li></ul>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container"><div class="section-heading"><div><span class="eyebrow">Event imagery</span><h2 class="section-title">A space for verified moments.</h2></div></div>
+      <div class="photo-placeholder" role="img" aria-label="Reserved space for verified speaking and event photographs"><span>Event photograph placeholder<br /><small>Verified event photographs to be supplied</small></span></div>
+    </div>
+  </section>
+  <section class="section section--dark speaking-cta"><div class="container"><span class="eyebrow">Speaking enquiry</span><h2 class="section-title">Planning a conversation worth having?</h2><p class="lead">Share your event format, audience, proposed date and topic. We can discuss fit and a tailored quotation.</p><a class="button button--gold" href={`/contact?service=${encodeURIComponent("Public Speaking & Event Moderation")}`}>Make a speaking enquiry <span aria-hidden="true">↗</span></a></div></section>
+</BaseLayout>
+<style>
+  .intro-grid, .event-types__grid { display: grid; grid-template-columns: .65fr 1.35fr; gap: 3rem; }
+  .intro-grid .section-title, .event-types .section-title { margin-top: 0; }
+  .intro-grid p:not(.lead) { color: #55524c; }
+  .topic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 2rem; }
+  .topic-grid article { border: 1px solid var(--line); padding: 1.6rem; background: var(--paper); }
+  .topic-grid article > span { color: #806017; font-size: .75rem; font-weight: 750; }
+  .topic-grid h3 { margin: .8rem 0 .4rem; font-size: 1.2rem; }
+  .topic-grid p { margin: 0; color: var(--muted); }
+  .event-types { background: #eae7e0; }
+  .event-types ul { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 2rem; margin: 0; padding: 0; list-style: none; }
+  .event-types li { border-top: 1px solid #d0ccc3; padding-top: .8rem; font-weight: 600; }
+  .photo-placeholder { display: grid; min-height: 20rem; place-items: center; border: 1px dashed #9b7a30; background: #eae7e0; color: #4a4741; text-align: center; }
+  .photo-placeholder span { font-weight: 700; }
+  .photo-placeholder small { font-weight: 400; }
+  .speaking-cta .button { margin-top: .5rem; }
+  @media (max-width: 700px) { .intro-grid, .event-types__grid, .topic-grid { grid-template-columns: 1fr; gap: 1.2rem; } .event-types ul { grid-template-columns: 1fr; } }
+</style>

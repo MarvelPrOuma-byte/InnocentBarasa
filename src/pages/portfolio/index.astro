@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/ui/PageHero.astro";
+import Breadcrumbs from "../../components/ui/Breadcrumbs.astro";
+import PortfolioEmpty from "../../components/portfolio/PortfolioEmpty.astro";
+import { getCollection } from "astro:content";
+import { site } from "../../data/site";
+
+const projects = await getCollection("portfolio");
+const categories = ["Graphic Design", "Branding", "Websites", "Leadership Initiatives", "Speaking Engagements", "Community Projects"];
+---
+<BaseLayout title={`Portfolio | ${site.name}`} description="Explore verified work across graphic design, branding, websites, leadership initiatives, speaking and community projects by Innocent Barasa.">
+  <PageHero eyebrow="Portfolio" title="Thoughtful work, shared with context." description="A portfolio is most useful when it reflects real projects, clear contributions and honest outcomes. Verified work will be published here as it is ready to share." />
+  <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Portfolio", url: "/portfolio" }]} />
+  <section class="section">
+    <div class="container">
+      <div class="category-list" aria-label="Portfolio categories">
+        {categories.map((category) => <span>{category}</span>)}
+      </div>
+      {projects.length === 0 ? <PortfolioEmpty /> : <div class="project-grid">
+        {projects.map((project) => <article class="card">
+          <span class="card__number">{project.data.category}</span><h2>{project.data.title}</h2><p>{project.data.description}</p>
+          <a class="card__link" href={`/portfolio/${project.id}`}>View project <span aria-hidden="true">↗</span></a>
+        </article>)}
+      </div>}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .category-list { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-bottom: 2rem; }
+  .category-list span { border: 1px solid var(--line); padding: .4rem .8rem; background: var(--white); color: #4a4741; font-size: .78rem; font-weight: 600; }
+  .project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .project-grid h2 { font-size: 1.3rem; }
+  @media (max-width: 700px) { .project-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 540px) { .project-grid { grid-template-columns: 1fr; } }
+</style>

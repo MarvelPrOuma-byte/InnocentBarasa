@@ -1,0 +1,44 @@
+---
+import { navigation } from "../../data/navigation";
+import BrandLogo from "../brand/BrandLogo.astro";
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <BrandLogo />
+    <details class="nav-menu">
+      <summary aria-label="Toggle navigation"><span></span><span></span><span></span><b>Menu</b></summary>
+      <nav aria-label="Main navigation">
+        <ul>
+          {navigation.map((item) => (
+            <li><a href={item.href} aria-current={currentPath === item.href ? "page" : undefined}>{item.label}</a></li>
+          ))}
+          <li class="nav-contact"><a href="/contact" aria-current={currentPath === "/contact" ? "page" : undefined}>Let's collaborate <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header { position: relative; z-index: 5; border-bottom: 1px solid #e6e3dc; background: var(--paper); }
+  .header-inner { display: flex; min-height: 5.4rem; align-items: center; justify-content: space-between; gap: 2rem; }
+  .nav-menu summary { display: none; }
+  .nav-menu ul { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 1.75rem); margin: 0; padding: 0; list-style: none; }
+  .nav-menu a { font-size: .82rem; font-weight: 600; text-decoration: none; }
+  .nav-menu a:hover, .nav-menu a[aria-current="page"] { color: #76570f; }
+  .nav-menu .nav-contact a { display: inline-flex; align-items: center; gap: .55rem; border-bottom: 1px solid var(--gold); padding-block: .4rem; }
+  @media (max-width: 860px) {
+    .header-inner { min-height: 4.8rem; }
+    .nav-menu { position: relative; }
+    .nav-menu summary { display: flex; min-width: 3rem; min-height: 3rem; flex-direction: column; align-items: center; justify-content: center; gap: .22rem; cursor: pointer; list-style: none; }
+    .nav-menu summary::-webkit-details-marker { display: none; }
+    .nav-menu summary span { width: 1.25rem; height: 2px; background: var(--ink); }
+    .nav-menu summary b { font-size: .58rem; font-weight: 650; }
+    .nav-menu[open] nav { position: absolute; top: calc(100% + .8rem); right: 0; width: min(20rem, calc(100vw - 2rem)); border: 1px solid var(--line); background: var(--white); box-shadow: 0 1rem 2rem rgb(0 0 0 / 10%); }
+    .nav-menu ul { display: grid; gap: 0; padding: .55rem; }
+    .nav-menu li a { display: block; padding: .8rem; }
+    .nav-menu .nav-contact a { border: 0; }
+  }
+</style>

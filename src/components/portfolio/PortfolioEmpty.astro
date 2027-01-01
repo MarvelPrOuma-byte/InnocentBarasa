@@ -1,0 +1,16 @@
+---
+const { detail = false } = Astro.props;
+---
+<div class="portfolio-empty" role="status">
+  <span class="empty-mark" aria-hidden="true">—</span>
+  <h2>{detail ? "Project details will be shared here." : "A considered body of work is taking shape."}</h2>
+  <p>{detail ? "Verified project information has not been published yet. Please check back soon." : "Portfolio entries will appear here as genuine projects are approved for publication. No example work or outcomes are fabricated."}</p>
+  <a href="/contact">Discuss a collaboration <span aria-hidden="true">↗</span></a>
+</div>
+<style>
+  .portfolio-empty { max-width: 44rem; margin: 2rem auto; border: 1px solid var(--line); padding: clamp(2rem, 6vw, 4rem); background: var(--white); text-align: center; }
+  .empty-mark { color: #806017; font-size: 2rem; }
+  .portfolio-empty h2 { margin: .8rem 0; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.04em; line-height: 1.15; }
+  .portfolio-empty p { max-width: 34rem; margin: 0 auto 1.25rem; color: var(--muted); }
+  .portfolio-empty a { font-weight: 700; }
+</style>

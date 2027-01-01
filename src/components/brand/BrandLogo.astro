@@ -1,0 +1,47 @@
+---
+import { site } from "../../data/site";
+
+type Props = {
+  variant?: "header" | "footer";
+};
+
+const { variant = "header" } = Astro.props;
+---
+<a class:list={["brand", `brand--${variant}`]} href="/" aria-label={`${site.name} home`}>
+  <picture>
+    <source
+      type="image/webp"
+      srcset={site.assets.logoResponsive}
+      sizes={variant === "header" ? "(max-width: 860px) 52px, 64px" : "72px"}
+    />
+    <img
+      class="brand__image"
+      src={site.assets.logo}
+      width="1536"
+      height="1024"
+      alt="INNOCENT BARASA official IB brand logo"
+      loading={variant === "header" ? "eager" : "lazy"}
+      fetchpriority={variant === "header" ? "high" : "auto"}
+      decoding="async"
+    />
+  </picture>
+  <span class="brand__copy">
+    <strong>{site.name}</strong>
+    {variant === "header" ? <small>{site.title}</small> : <span>{site.tagline}</span>}
+  </span>
+</a>
+
+<style>
+  .brand { display: flex; align-items: center; gap: .8rem; color: var(--ink); text-decoration: none; }
+  .brand__image { display: block; width: 96px; height: auto; flex: 0 0 auto; object-fit: contain; }
+  .brand__copy { display: grid; gap: .16rem; line-height: 1.25; }
+  .brand__copy strong { font-size: .86rem; letter-spacing: .075em; }
+  .brand__copy small, .brand__copy > span { color: var(--muted); font-size: .72rem; }
+  .brand--footer { color: var(--white); }
+  .brand--footer .brand__image { width: 108px; }
+  .brand--footer .brand__copy > span { color: #d6b25c; font-size: .8rem; }
+  @media (max-width: 860px) {
+    .brand__image { width: 78px; }
+    .brand { gap: .6rem; }
+  }
+</style>

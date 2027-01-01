@@ -1,0 +1,75 @@
+---
+import BrandIcon from "./BrandIcon.astro";
+import { site } from "../../data/site";
+import { createWhatsAppUrl } from "../../lib/whatsapp";
+
+type Props = {
+  label?: string;
+  message?: string;
+  variant?: "button" | "floating";
+};
+
+const {
+  label = "Chat on WhatsApp",
+  message = site.whatsapp.defaultMessage,
+  variant = "button",
+} = Astro.props;
+const href = createWhatsAppUrl(site.whatsapp.baseUrl, message);
+---
+<a
+  class:list={["whatsapp-cta", `whatsapp-cta--${variant}`]}
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={variant === "floating" ? "Chat with Innocent Barasa on WhatsApp" : label}
+  title={variant === "floating" ? "Chat with Innocent Barasa on WhatsApp" : undefined}
+>
+  <BrandIcon name="whatsapp" size={variant === "floating" ? 27 : 21} />
+  {variant === "button" && <span>{label}</span>}
+  {variant === "floating" && <span class="sr-only">{label}</span>}
+</a>
+
+<style>
+  .whatsapp-cta {
+    display: inline-flex;
+    min-height: 3.15rem;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    border: 1px solid #075e54;
+    border-radius: .45rem;
+    padding: .75rem 1rem;
+    background: #075e54;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .whatsapp-cta:hover {
+    transform: translateY(-2px);
+    border-color: #064e46;
+    background: #064e46;
+    box-shadow: 0 5px 12px rgb(0 0 0 / 18%);
+  }
+  .whatsapp-cta:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .whatsapp-cta--floating {
+    position: fixed;
+    z-index: 4;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    width: 3.5rem;
+    min-height: 3.5rem;
+    border-radius: 50%;
+    padding: 0;
+  }
+  @media (max-width: 540px) {
+    .whatsapp-cta--floating { right: max(.9rem, env(safe-area-inset-right)); bottom: max(.9rem, env(safe-area-inset-bottom)); width: 3.2rem; min-height: 3.2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .whatsapp-cta { transition: none; }
+    .whatsapp-cta:hover { transform: none; }
+  }
+</style>

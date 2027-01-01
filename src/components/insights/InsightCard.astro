@@ -1,0 +1,10 @@
+---
+import type { CollectionEntry } from "astro:content";
+const { article } = Astro.props as { article: CollectionEntry<"insights"> };
+---
+<article class="card insight-card">
+  <span class="card__number">{article.data.category} · {article.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</span>
+  <h3>{article.data.title}</h3>
+  <p>{article.data.description}</p>
+  <a class="card__link" href={`/insights/${article.id}`}>Read insight <span aria-hidden="true">↗</span></a>
+</article>

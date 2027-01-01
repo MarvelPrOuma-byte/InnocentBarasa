@@ -1,0 +1,15 @@
+---
+import { breadcrumbSchema } from "../../lib/schema";
+import { site } from "../../data/site";
+type Props = { items: { name: string; url: string }[] };
+const { items } = Astro.props;
+const schema = breadcrumbSchema(items);
+---
+<nav class="container breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {items.map((item, index) => (
+      <li>{index === items.length - 1 ? <span aria-current="page">{item.name}</span> : <a href={new URL(item.url, site.url).pathname}>{item.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />

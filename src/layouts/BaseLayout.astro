@@ -1,0 +1,45 @@
+---
+import Seo from "../components/seo/Seo.astro";
+import SiteHeader from "../components/navigation/SiteHeader.astro";
+import SiteFooter from "../components/navigation/SiteFooter.astro";
+import WhatsAppCTA from "../components/ui/WhatsAppCTA.astro";
+import "../styles/global.css";
+import { site } from "../data/site";
+type Props = {
+  title: string;
+  description: string;
+  canonical?: string;
+  image?: string;
+  socialTitle?: string;
+  socialDescription?: string;
+  type?: "website" | "article";
+  jsonLd?: Record<string, unknown>[];
+};
+const { title, description, canonical, image, socialTitle, socialDescription, type, jsonLd } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content={site.name} />
+    <link rel="icon" type="image/png" sizes="32x32" href={site.assets.favicon} />
+    <link rel="apple-touch-icon" sizes="180x180" href={site.assets.appleTouchIcon} />
+    <Seo
+      title={title}
+      description={description}
+      canonical={canonical}
+      image={image}
+      socialTitle={socialTitle}
+      socialDescription={socialDescription}
+      type={type}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <SiteHeader />
+    <main id="main-content"><slot /></main>
+    <SiteFooter />
+    <WhatsAppCTA variant="floating" label="Chat on WhatsApp" />
+  </body>
+</html>

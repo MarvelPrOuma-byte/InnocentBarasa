@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Page not found | Innocent Barasa" description="The page you are looking for could not be found. Explore the Innocent Barasa website or get in touch.">
+  <section class="section error-page">
+    <div class="container">
+      <span class="eyebrow">404 · Page not found</span>
+      <h1>That page isn't here.</h1>
+      <p>The address may have changed, or the page may not exist. You can continue from the homepage or explore the main areas of work.</p>
+      <div class="actions"><a class="button" href="/">Back to homepage</a><a class="button button--outline" href="/services">Explore services</a></div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .error-page { min-height: 62vh; display: grid; align-items: center; }
+  .error-page h1 { margin: .8rem 0; font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.07em; line-height: 1; }
+  .error-page p { max-width: 40rem; color: var(--muted); font-size: 1.1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; }
+</style>

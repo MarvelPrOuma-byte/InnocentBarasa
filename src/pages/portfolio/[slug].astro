@@ -1,0 +1,48 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/ui/Breadcrumbs.astro";
+import { getCollection, render } from "astro:content";
+import { site } from "../../data/site";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("portfolio");
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { Content } = await render(project);
+const canonical = `/portfolio/${project.id}`;
+---
+<BaseLayout title={`${project.data.title} | Portfolio | ${site.name}`} description={project.data.description} canonical={canonical}>
+  <section class="project-hero">
+    <div class="container"><Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Portfolio", url: "/portfolio" }, { name: project.data.title, url: canonical }]} />
+      <span class="eyebrow">{project.data.category}</span><h1>{project.data.title}</h1><p>{project.data.description}</p>
+    </div>
+  </section>
+  <section class="section"><div class="container project-detail">
+    {project.data.images.length > 0 && <div class="project-images">{project.data.images.map((image) => <img src={image.src} alt={image.alt} loading="lazy" />)}</div>}
+    <div class="project-columns">
+      <div><h2>Challenge</h2><p>{project.data.challenge}</p><h2>Approach</h2><p>{project.data.approach}</p></div>
+      <aside><h2>Deliverables</h2><ul>{project.data.deliverables.map((item) => <li>{item}</li>)}</ul>{project.data.outcomes.length > 0 && <><h2>Outcomes</h2><ul>{project.data.outcomes.map((item) => <li>{item}</li>)}</ul></>}</aside>
+    </div>
+    <div class="prose"><Content /></div>
+    {project.data.externalLinks.length > 0 && <p class="project-links">{project.data.externalLinks.map((link) => <a href={link.url} target="_blank" rel="noopener noreferrer">{link.title}<span class="sr-only"> (opens in a new tab)</span> ↗</a>)}</p>}
+    <a class="text-link" href="/portfolio">Back to portfolio <span aria-hidden="true">↗</span></a>
+  </div></section>
+</BaseLayout>
+<style>
+  .project-hero { padding-bottom: 4rem; background: var(--ink); color: var(--white); }
+  .project-hero .breadcrumbs { color: #c3c0b9; }
+  .project-hero .breadcrumbs a:hover { color: var(--white); }
+  .project-hero .eyebrow { color: #e2b64f; }
+  .project-hero h1 { margin: .8rem 0; font-size: clamp(2.6rem, 6vw, 5rem); letter-spacing: -.07em; line-height: 1.05; }
+  .project-hero p { max-width: 42rem; color: #c3c0b9; font-size: 1.2rem; }
+  .project-detail { max-width: 62rem; }
+  .project-images { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 3rem; }
+  .project-images img { width: 100%; }
+  .project-columns { display: grid; grid-template-columns: 1fr .8fr; gap: 3rem; margin-bottom: 3rem; }
+  .project-columns h2 { font-size: 1.25rem; }
+  .project-columns p, .project-columns li { color: var(--muted); }
+  .project-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .project-links a { font-weight: 650; }
+  @media (max-width: 600px) { .project-columns, .project-images { grid-template-columns: 1fr; } }
+</style>
