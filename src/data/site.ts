@@ -60,9 +60,9 @@ export const site = {
       },
   ],
     whatsapp: {
-      displayNumber: "+254 759 541736",
-      phoneNumber: "254759541736",
-      baseUrl: "https://wa.me/254759541736",
+      displayNumber: "+254 181 142203",
+      phoneNumber: "254181142203",
+      baseUrl: "https://wa.me/254181142203",
       defaultMessage: "Hello Innocent Barasa, I visited your website and would like to enquire about your services.",
     },
 } as const;

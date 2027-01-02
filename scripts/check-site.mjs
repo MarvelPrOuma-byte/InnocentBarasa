@@ -106,7 +106,7 @@ for (const file of htmlFiles) {
       }
     }
     if (!html.includes('href="mailto:innocentbarasa292@gmail.com"')) errors.push("Homepage footer is missing the mailto link");
-    if (!html.includes("https://wa.me/254759541736?text=")) errors.push("Homepage is missing the WhatsApp CTA link");
+    if (!html.includes("https://wa.me/254181142203?text=")) errors.push("Homepage is missing the WhatsApp CTA link");
     if ((html.match(/aria-label="Visit Innocent Barasa on /g) ?? []).length !== 5) {
       errors.push("Homepage footer must render exactly five social profile icons");
     }

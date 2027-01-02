@@ -21,11 +21,11 @@ const { site } = await loadTypeScriptModule("../src/data/site.ts", [
 
 test("builds the default WhatsApp URL with a normalized international number", () => {
   assert.equal(site.url, "https://example.vercel.app");
-  assert.equal(site.whatsapp.phoneNumber, "254759541736");
-  assert.equal(site.whatsapp.baseUrl, "https://wa.me/254759541736");
+  assert.equal(site.whatsapp.phoneNumber, "254181142203");
+  assert.equal(site.whatsapp.baseUrl, "https://wa.me/254181142203");
   const href = whatsapp.createWhatsAppUrl(site.whatsapp.baseUrl, site.whatsapp.defaultMessage);
   const url = new URL(href);
-  assert.equal(url.origin + url.pathname, "https://wa.me/254759541736");
+  assert.equal(url.origin + url.pathname, "https://wa.me/254181142203");
   assert.equal(url.searchParams.get("text"), site.whatsapp.defaultMessage);
   assert.match(url.searchParams.get("text"), /^Hello Innocent Barasa, I visited your website and would like to enquire about your services\.$/);
 });
