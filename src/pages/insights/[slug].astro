@@ -13,6 +13,7 @@ export async function getStaticPaths() {
 const { article } = Astro.props;
 const { Content } = await render(article);
 const canonical = `/insights/${article.id}`;
+const readingMinutes = Math.max(1, Math.ceil((article.body ?? "").trim().split(/\s+/).filter(Boolean).length / 220));
 const relatedArticles = (await getCollection("insights"))
   .filter((entry) => entry.id !== article.id && (article.data.related.includes(entry.id) || entry.data.category === article.data.category))
   .slice(0, 3);
@@ -27,6 +28,7 @@ const structuredData = articleSchema({
 });
 ---
 <BaseLayout title={`${article.data.title} | Insights | ${site.name}`} description={article.data.description} canonical={canonical} type="article" image={article.data.featuredImage} jsonLd={[structuredData]}>
+  <div class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></div>
   <section class="article-header">
     <div class="container article-header__inner">
       <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Insights", url: "/insights" }, { name: article.data.title, url: canonical }]} />
@@ -34,6 +36,12 @@ const structuredData = articleSchema({
       <h1>{article.data.title}</h1>
       <p class="article-description">{article.data.description}</p>
       <p class="article-byline">By {article.data.author} · <time datetime={article.data.pubDate.toISOString()}>{article.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}</time>{article.data.updatedDate && <> · Updated <time datetime={article.data.updatedDate.toISOString()}>{article.data.updatedDate.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}</time></>}</p>
+      <div class="article-actions">
+        <span class="article-reading-time">{readingMinutes} min read</span>
+        <button class="article-action" id="share-article" type="button">Share article <span aria-hidden="true">↗</span></button>
+        <button class="article-action" id="copy-article-link" type="button">Copy link</button>
+        <span id="article-action-status" role="status" aria-live="polite"></span>
+      </div>
     </div>
   </section>
   <article class="section article-section">
@@ -47,14 +55,75 @@ const structuredData = articleSchema({
   </article>
   {relatedArticles.length > 0 && <section class="section section--neutral"><div class="container"><span class="eyebrow">Continue reading</span><h2 class="section-title">Related perspectives.</h2><div class="grid-cards">{relatedArticles.map((entry) => <InsightCard article={entry} />)}</div></div></section>}
 </BaseLayout>
+<script>
+  const progressFill = document.querySelector<HTMLElement>("#reading-progress-fill");
+  const articleContent = document.querySelector<HTMLElement>(".article-content");
+  const actionStatus = document.querySelector<HTMLElement>("#article-action-status");
+  const shareButton = document.querySelector<HTMLButtonElement>("#share-article");
+  const copyButton = document.querySelector<HTMLButtonElement>("#copy-article-link");
+
+  const updateReadingProgress = () => {
+    if (!progressFill || !articleContent) return;
+    const contentTop = articleContent.getBoundingClientRect().top + window.scrollY;
+    const scrollable = Math.max(1, articleContent.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, (window.scrollY - contentTop + 40) / scrollable));
+    progressFill.style.transform = `scaleX(${progress})`;
+  };
+  let progressFrame = 0;
+  window.addEventListener("scroll", () => {
+    if (progressFrame) return;
+    progressFrame = window.requestAnimationFrame(() => {
+      updateReadingProgress();
+      progressFrame = 0;
+    });
+  }, { passive: true });
+  updateReadingProgress();
+
+  const copyArticleLink = async () => {
+    if (!actionStatus) return;
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      actionStatus.textContent = "Article link copied.";
+      actionStatus.dataset.state = "success";
+    } catch {
+      actionStatus.textContent = "Could not copy the link. You can copy it from the address bar.";
+      actionStatus.dataset.state = "error";
+    }
+  };
+  copyButton?.addEventListener("click", copyArticleLink);
+  shareButton?.addEventListener("click", async () => {
+    if (!actionStatus) return;
+    if (!navigator.share) {
+      await copyArticleLink();
+      return;
+    }
+    try {
+      await navigator.share({ title: document.title, url: window.location.href });
+      actionStatus.textContent = "Article shared.";
+      actionStatus.dataset.state = "success";
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      actionStatus.textContent = "Could not share the article. You can copy its link instead.";
+      actionStatus.dataset.state = "error";
+    }
+  });
+</script>
 <style>
-  .article-header { background: var(--white); }
+  .reading-progress { position: fixed; z-index: 20; top: 0; right: 0; left: 0; height: 3px; background: transparent; pointer-events: none; }
+  .reading-progress span { display: block; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--gold), var(--champagne)); }
+  .article-header { background: linear-gradient(180deg, #fff, #f8f7f4); }
   .article-header__inner { max-width: 65rem; padding-bottom: 4rem; }
   .article-header .breadcrumbs { padding-left: 0; }
   .article-header .eyebrow { margin-top: 2.2rem; }
   .article-header h1 { max-width: 58rem; margin: .75rem 0 1rem; font-size: clamp(2.5rem, 6vw, 5.3rem); letter-spacing: -.065em; line-height: 1.04; }
   .article-description { max-width: 46rem; color: var(--muted); font-size: 1.2rem; }
   .article-byline { color: #5a5751; font-size: .84rem; }
+  .article-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1.25rem; }
+  .article-reading-time { margin-right: .4rem; color: var(--muted); font-size: .78rem; }
+  .article-action { min-height: 2.5rem; border: 1px solid #d5d0c4; border-radius: 2rem; padding: .5rem .85rem; background: #fff; color: var(--ink); cursor: pointer; font-size: .78rem; font-weight: 650; transition: border-color .2s ease, background-color .2s ease; }
+  .article-action:hover { border-color: var(--gold); background: #fbf5e3; }
+  #article-action-status { color: #27623b; font-size: .78rem; }
+  #article-action-status[data-state="error"] { color: #9c2820; }
   .article-section .container { max-width: 65rem; }
   .article-image { width: 100%; max-height: 36rem; margin-bottom: 3rem; object-fit: cover; }
   .article-content { margin: auto; font-size: 1.05rem; }
@@ -63,4 +132,5 @@ const structuredData = articleSchema({
   .article-author { max-width: 47rem; margin: 4rem auto 0; border-top: 1px solid var(--line); padding-top: 1.3rem; }
   .article-author p { margin: .4rem 0; color: var(--muted); }
   .article-author a { font-size: .88rem; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .reading-progress span { transition: none; } }
 </style>

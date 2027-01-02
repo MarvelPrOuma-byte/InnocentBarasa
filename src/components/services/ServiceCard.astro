@@ -2,7 +2,7 @@
 import type { Service } from "../../data/services";
 const { service } = Astro.props as { service: Service };
 ---
-<article class="card">
+<article class="card service-card">
   <span class="card__number">{service.number}</span>
   <h3>{service.title}</h3>
   <p>{service.description}</p>

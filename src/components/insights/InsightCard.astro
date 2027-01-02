@@ -1,10 +1,15 @@
 ---
 import type { CollectionEntry } from "astro:content";
 const { article } = Astro.props as { article: CollectionEntry<"insights"> };
+const readingMinutes = Math.max(1, Math.ceil((article.body ?? "").trim().split(/\s+/).filter(Boolean).length / 220));
 ---
 <article class="card insight-card">
   <span class="card__number">{article.data.category} · {article.data.pubDate.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}</span>
   <h3>{article.data.title}</h3>
   <p>{article.data.description}</p>
+  <span class="reading-time">{readingMinutes} min read</span>
   <a class="card__link" href={`/insights/${article.id}`}>Read insight <span aria-hidden="true">↗</span></a>
 </article>
+<style>
+  .reading-time { margin: -.55rem 0 1rem; color: var(--muted); font-size: .76rem; }
+</style>

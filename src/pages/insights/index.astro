@@ -14,13 +14,20 @@ const categories = ["All", ...new Set(articles.map((article) => article.data.cat
   <Breadcrumbs items={[{ name: "Home", url: "/" }, { name: "Insights", url: "/insights" }]} />
   <section class="section">
     <div class="container">
+      {articles[0] && <article class="featured-insight">
+        <div><span class="eyebrow">Featured perspective</span><p class="featured-insight__meta">{articles[0].data.category} · {articles[0].data.pubDate.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}</p></div>
+        <div><h2>{articles[0].data.title}</h2><p>{articles[0].data.description}</p><a class="button button--gold" href={`/insights/${articles[0].id}`}>Read the insight <span aria-hidden="true">↗</span></a></div>
+      </article>}
       <div class="filters" aria-label="Filter articles by category">
         <span class="filter-label">Explore by topic</span>
+        <label class="insight-search-label" for="insight-search">Search insights</label>
+        <input id="insight-search" class="insight-search" type="search" placeholder="Search by title, topic or keyword" autocomplete="off" />
         <div class="filter-buttons">{categories.map((category, index) => <button type="button" class="filter-button" data-category={category} aria-pressed={index === 0 ? "true" : "false"}>{category}</button>)}</div>
         <p id="filter-status" class="sr-only" aria-live="polite"></p>
+        <p id="insight-empty" class="empty-search" hidden>No insights match your search. Try another word or topic.</p>
       </div>
       {articles.length > 0 ? <><h2 class="sr-only">All insights</h2><div class="grid-cards insights-grid">
-        {articles.map((article) => <div data-article-category={article.data.category}><InsightCard article={article} /></div>)}
+        {articles.map((article) => <div data-article-category={article.data.category} data-search-text={`${article.data.title} ${article.data.description} ${article.data.category}`.toLocaleLowerCase()}><InsightCard article={article} /></div>)}
       </div></> : <div class="empty-insights"><h2>New perspectives are being prepared.</h2><p>Articles will be published here as they are ready to share.</p></div>}
     </div>
   </section>
@@ -29,26 +36,51 @@ const categories = ["All", ...new Set(articles.map((article) => article.data.cat
   const filterButtons = document.querySelectorAll<HTMLButtonElement>(".filter-button");
   const articleCards = document.querySelectorAll<HTMLElement>("[data-article-category]");
   const status = document.querySelector<HTMLElement>("#filter-status");
+  const search = document.querySelector<HTMLInputElement>("#insight-search");
+  const emptyState = document.querySelector<HTMLElement>("#insight-empty");
+  let selectedCategory = "All";
+
+  const updateArticles = () => {
+    const query = search?.value.trim().toLocaleLowerCase() ?? "";
+    let visible = 0;
+    articleCards.forEach((card) => {
+      const categoryMatches = selectedCategory === "All" || card.dataset.articleCategory === selectedCategory;
+      const searchMatches = (card.dataset.searchText ?? "").includes(query);
+      const show = categoryMatches && searchMatches;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (status) {
+      status.textContent = `${visible} ${visible === 1 ? "article" : "articles"} shown${selectedCategory === "All" ? "" : ` in ${selectedCategory}`}${query ? ` matching ${query}` : ""}.`;
+    }
+    if (emptyState) emptyState.hidden = visible > 0;
+  };
+
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      const selectedCategory = button.dataset.category;
+      selectedCategory = button.dataset.category ?? "All";
       filterButtons.forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
-      let visible = 0;
-      articleCards.forEach((card) => {
-        const show = selectedCategory === "All" || card.dataset.articleCategory === selectedCategory;
-        card.hidden = !show;
-        if (show) visible += 1;
-      });
-      if (status) status.textContent = `${visible} ${visible === 1 ? "article" : "articles"} shown${selectedCategory === "All" ? "" : ` in ${selectedCategory}`}.`;
+      updateArticles();
     });
   });
+  search?.addEventListener("input", updateArticles);
 </script>
 <style>
-  .filters { margin-bottom: 2rem; }
-  .filter-label { display: block; margin-bottom: .7rem; font-size: .8rem; font-weight: 700; }
+  .filters { display: grid; justify-items: start; gap: .7rem; margin-bottom: 2rem; }
+  .featured-insight { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem; margin-bottom: 3rem; border: 1px solid rgb(212 175 55 / 38%); border-radius: .75rem; padding: clamp(1.5rem, 4vw, 2.5rem); background: linear-gradient(130deg, #171717, #25231e); color: var(--white); box-shadow: 0 1rem 2.5rem rgb(8 8 8 / 12%); }
+  .featured-insight .eyebrow { color: var(--champagne); }
+  .featured-insight__meta { color: #cbc6b8; font-size: .82rem; }
+  .featured-insight h2 { margin: .2rem 0 .65rem; font-size: clamp(1.6rem, 3.2vw, 2.5rem); letter-spacing: -.045em; line-height: 1.15; }
+  .featured-insight > div > p:not(.featured-insight__meta) { max-width: 42rem; color: #ddd9d0; }
+  .featured-insight .button { margin-top: .5rem; }
+  .filter-label { display: block; font-size: .8rem; font-weight: 700; }
+  .insight-search-label { font-size: .8rem; font-weight: 650; }
+  .insight-search { width: min(100%, 34rem); min-height: 3rem; border: 1px solid #c9c5bc; border-radius: .4rem; padding: .7rem .85rem; background: var(--white); color: var(--ink); }
+  .insight-search:focus-visible { border-color: var(--gold); outline-offset: 2px; }
   .filter-buttons { display: flex; flex-wrap: wrap; gap: .45rem; }
-  .filter-button { border: 1px solid #c9c5bc; border-radius: 0; padding: .45rem .8rem; background: transparent; color: var(--ink); cursor: pointer; font-size: .78rem; font-weight: 600; }
+  .filter-button { min-height: 2.65rem; border: 1px solid #c9c5bc; border-radius: 2rem; padding: .45rem .8rem; background: transparent; color: var(--ink); cursor: pointer; font-size: .78rem; font-weight: 600; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
   .filter-button[aria-pressed="true"], .filter-button:hover { border-color: var(--ink); background: var(--ink); color: var(--white); }
-  .empty-insights { padding: 3rem; background: var(--white); text-align: center; }
+  .empty-insights, .empty-search { border: 1px solid var(--line); border-radius: .6rem; padding: 3rem; background: var(--white); text-align: center; }
   .empty-insights p { color: var(--muted); }
+  @media (max-width: 700px) { .featured-insight { grid-template-columns: 1fr; gap: .8rem; } }
 </style>
